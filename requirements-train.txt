@@ -1,0 +1,7 @@
+# Dependensi untuk training (python train.py). Di Colab sebagian besar sudah terpasang.
+-r requirements.txt
+datasets
+scikit-learn
+pandas
+matplotlib
+seaborn

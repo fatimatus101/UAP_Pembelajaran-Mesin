@@ -1,0 +1,11 @@
+[server]
+maxMessageSize = 50
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#15803d"
+backgroundColor = "#ffffff"

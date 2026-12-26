@@ -1,0 +1,62 @@
+
+##### Mulai: 2026-12-26 20:51:42 #####
+TensorFlow: 2.21.0 | Keras: 3.16.0
+GPU: []
+
+======================================================================
+1. Load dataset
+======================================================================
+Dataset({
+    features: ['image', 'label'],
+    num_rows: 11000
+})
+Jumlah kelas: 10
+ 0. Bacterial Spot                                1100 gambar
+ 1. Early Blight                                  1100 gambar
+ 2. Healthy                                       1100 gambar
+ 3. Late Blight                                   1100 gambar
+ 4. Leaf Mold                                     1100 gambar
+ 5. Septoria Leaf Spot                            1100 gambar
+ 6. Spider Mites Two-spotted Spider Mite          1100 gambar
+ 7. Target Spot                                   1100 gambar
+ 8. Tomato Mosaic Virus                           1100 gambar
+ 9. Tomato Yellow Leaf Curl Virus                 1100 gambar
+
+======================================================================
+2. EDA
+======================================================================
+Ukuran gambar: (256, 256)
+
+======================================================================
+3. Split stratified 70/15/15
+======================================================================
+train: 7700 gambar
+val  : 1650 gambar
+test : 1650 gambar
+                                      train  val  test
+Bacterial Spot                          770  165   165
+Early Blight                            770  165   165
+Healthy                                 770  165   165
+Late Blight                             770  165   165
+Leaf Mold                               770  165   165
+Septoria Leaf Spot                      770  165   165
+Spider Mites Two-spotted Spider Mite    770  165   165
+Target Spot                             770  165   165
+Tomato Mosaic Virus                     770  165   165
+Tomato Yellow Leaf Curl Virus           770  165   165
+
+======================================================================
+4. Pipeline tf.data
+======================================================================
+Class weight: {'Bacterial Spot': 1.0, 'Early Blight': 1.0, 'Healthy': 1.0, 'Late Blight': 1.0, 'Leaf Mold': 1.0, 'Septoria Leaf Spot': 1.0, 'Spider Mites Two-spotted Spider Mite': 1.0, 'Target Spot': 1.0, 'Tomato Mosaic Virus': 1.0, 'Tomato Yellow Leaf Curl Virus': 1.0}
+
+======================================================================
+5. Arsitektur model
+======================================================================
+Custom CNN   total params:   1.24 M | layer: 35
+MobileNetV2  total params:   2.27 M | layer: 157
+ResNet50     total params:  23.61 M | layer: 178
+InceptionV3  total params:  21.82 M | layer: 314
+======================================================================
+Training Custom CNN
+======================================================================

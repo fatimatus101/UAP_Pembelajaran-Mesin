@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TomatoGuard — Deteksi Penyakit Daun Tomat</title>
+  <meta name="description" content="Klasifikasi penyakit daun tomat dengan Custom CNN, MobileNetV2, ResNet50, InceptionV3, dan Grad-CAM.">
+  <link rel="icon" href="logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/chart.umd.min.js" defer></script>
+  <script src="bridge.js" defer></script>
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#diagnosis">Langsung ke diagnosis</a>
+
+  <!-- ============ NAVBAR ============ -->
+  <header class="nav" id="nav">
+    <div class="container nav__inner">
+      <a href="#beranda" class="brand">
+        <img src="logo.svg" alt="" width="30" height="30">
+        <span>TomatoGuard</span>
+      </a>
+      <nav class="nav__links" id="navLinks">
+        <a href="#beranda" class="nav__link">Beranda</a>
+        <a href="#diagnosis" class="nav__link">Diagnosis</a>
+        <a href="#model" class="nav__link">Model</a>
+        <a href="#dataset" class="nav__link">Dataset</a>
+        <a href="#panduan" class="nav__link">Panduan</a>
+      </nav>
+      <a class="btn btn--ghost btn--sm nav__gh" href="https://github.com/fatimatus101/UAP_Pembelajaran-Mesin" target="_blank" rel="noopener" id="githubLink">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <button class="nav__toggle" id="navToggle" aria-label="Buka menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="beranda" data-view="beranda">
+      <div class="container hero__inner">
+        <div class="hero__text reveal">
+          <span class="eyebrow">UAP Machine Learning · Lab Informatika UMM</span>
+          <h1>Deteksi penyakit daun tomat, <em>cukup dari satu foto.</em></h1>
+          <p class="lead">Unggah foto daun, lalu empat model deep learning (Custom CNN, MobileNetV2, ResNet50, dan InceptionV3) mengenali 10 kondisi daun dan menunjukkan bagian mana yang mereka “lihat” lewat Grad-CAM.</p>
+          <div class="hero__cta">
+            <a href="#diagnosis" class="btn btn--primary">Mulai diagnosis</a>
+            <a href="#model" class="btn btn--ghost">Bandingkan model</a>
+          </div>
+        </div>
+        <div class="mosaic reveal" id="mosaic" aria-hidden="true">
+          <!-- diisi JS dari /api/samples -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ STATS ============ -->
+    <section class="stats" data-view="beranda">
+      <div class="container stats__grid">
+        <div class="stat"><span class="stat__num" data-count="0" id="statImages">0</span><span class="stat__label">Gambar berlabel</span></div>
+        <div class="stat"><span class="stat__num" data-count="0" id="statClasses">0</span><span class="stat__label">Kelas kondisi daun</span></div>
+        <div class="stat"><span class="stat__num" id="statModels">4</span><span class="stat__label">Model deep learning</span></div>
+        <div class="stat"><span class="stat__num" id="statAcc">–</span><span class="stat__label">Akurasi terbaik (test)</span></div>
+      </div>
+    </section>
+
+    <!-- ============ DIAGNOSIS ============ -->
+    <section class="section" id="diagnosis" data-view="diagnosis">
+      <div class="container">
+        <div class="section__head">
+          <span class="eyebrow">Diagnosis</span>
+          <h2>Analisis foto daun tomat</h2>
+          <p>Pilih model, unggah foto (JPG/PNG, maks. 8 MB), ambil foto langsung dengan kamera, atau coba salah satu contoh dari dataset.</p>
+        </div>
+
+        <div class="diag">
+          <!-- panel input -->
+          <div class="card diag__input">
+            <div class="seg" role="radiogroup" aria-label="Pilih model" id="modelSeg">
+              <button class="seg__btn" role="radio" data-model="cnn">Custom CNN</button>
+              <button class="seg__btn" role="radio" data-model="mobilenetv2">MobileNetV2</button>
+              <button class="seg__btn" role="radio" data-model="resnet50">ResNet50</button>
+              <button class="seg__btn" role="radio" data-model="inceptionv3">InceptionV3</button>
+              <button class="seg__btn seg__btn--wide is-active" role="radio" aria-checked="true" data-model="ensemble">Ensemble (semua model)</button>
+            </div>
+            <p class="seg__hint" id="segHint">Rata-rata probabilitas semua model, biasanya paling stabil.</p>
+
+            <label class="drop" id="drop" tabindex="0">
+              <input type="file" id="fileInput" accept="image/*" hidden>
+              <img id="preview" alt="Pratinjau gambar" hidden>
+              <div class="drop__empty" id="dropEmpty">
+                <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+                <strong>Seret & lepas foto di sini</strong>
+                <span>atau klik untuk memilih file</span>
+              </div>
+            </label>
+
+            <div class="drop__alt">
+              <span class="drop__or">atau</span>
+              <button type="button" class="btn btn--ghost btn--block" id="webcamBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 015.5 6h1.6l1.2-1.8A1.5 1.5 0 019.55 3.5h4.9a1.5 1.5 0 011.25.7L16.9 6h1.6A2.5 2.5 0 0121 8.5v9a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                Ambil foto dengan kamera
+              </button>
+              <!-- cadangan untuk HP: membuka aplikasi kamera bawaan -->
+              <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+            </div>
+
+            <div class="chips__wrap">
+              <span class="chips__label">Coba contoh:</span>
+              <div class="chips" id="sampleChips"></div>
+            </div>
+
+            <div class="diag__actions">
+              <button class="btn btn--primary btn--block" id="analyzeBtn" disabled>
+                <span class="btn__label">Analisis daun</span>
+                <span class="spinner" aria-hidden="true"></span>
+              </button>
+              <button class="btn btn--ghost" id="resetBtn" hidden>Reset</button>
+            </div>
+            <p class="error" id="errorMsg" role="alert" hidden></p>
+
+            <div class="history" id="historyWrap" hidden>
+              <h4>Riwayat sesi ini</h4>
+              <ul id="historyList"></ul>
+            </div>
+          </div>
+
+          <!-- panel hasil -->
+          <div class="card diag__result" id="result">
+            <div class="result__empty" id="resultEmpty">
+              <div class="pulse-leaf"><img src="logo.svg" alt="" width="56"></div>
+              <h3>Hasil akan muncul di sini</h3>
+              <p>Label penyakit, tingkat keyakinan, 5 kemungkinan teratas, peta Grad-CAM, dan saran penanganan.</p>
+            </div>
+
+            <div class="result__body" id="resultBody" hidden>
+              <div class="result__top">
+                <div>
+                  <span class="badge" id="resSeverity">–</span>
+                  <h3 class="result__title" id="resName">–</h3>
+                  <p class="result__latin"><em id="resLatin">–</em> · <span id="resCause">–</span></p>
+                </div>
+                <div class="ring" id="resRing" style="--p:0">
+                  <span id="resConf">0%</span><small>yakin</small>
+                </div>
+              </div>
+              <p class="warn" id="lowConf" hidden>⚠️ Keyakinan rendah. Pastikan foto berisi satu daun tomat, cukup terang, dan fokus.</p>
+              <p class="result__meta" id="resMeta">–</p>
+
+              <div class="xai">
+                <div class="xai__head">
+                  <h4>Grad-CAM <span class="tag">XAI</span></h4>
+                  <div class="tabs tabs--sm" id="camTabs"></div>
+                </div>
+                <div class="xai__viewer">
+                  <img id="camOriginal" alt="Foto asli">
+                  <img id="camHeat" alt="Peta panas Grad-CAM" class="xai__heat">
+                </div>
+                <div class="xai__ctrl">
+                  <label for="camOpacity">Asli</label>
+                  <input type="range" id="camOpacity" min="0" max="100" value="50">
+                  <label for="camOpacity">Heatmap</label>
+                </div>
+                <p class="xai__note" id="camNote">Merah = area yang paling memengaruhi keputusan model.</p>
+              </div>
+
+              <div class="topk">
+                <h4>5 kemungkinan teratas</h4>
+                <ul id="topList"></ul>
+              </div>
+
+              <div class="advice">
+                <div>
+                  <h4>Gejala khas</h4>
+                  <ul id="resSymptoms"></ul>
+                </div>
+                <div>
+                  <h4>Saran penanganan</h4>
+                  <ul id="resActions"></ul>
+                </div>
+              </div>
+              <p class="disclaimer">Hasil ini alat bantu, bukan pengganti pemeriksaan lapangan. Untuk penggunaan pestisida, ikuti label produk atau anjuran penyuluh pertanian.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MODEL ============ -->
+    <section class="section section--tint" id="model" data-view="model">
+      <div class="container">
+        <div class="section__head">
+          <span class="eyebrow">Model</span>
+          <h2>Perbandingan 4 model deep learning</h2>
+          <p>Custom CNN dilatih dari nol, sedangkan MobileNetV2, ResNet50, dan InceptionV3 di-<em>fine-tune</em> dari bobot ImageNet. Semuanya dievaluasi di test set yang sama (15% data, tidak pernah dilihat saat training).</p>
+        </div>
+
+        <div class="features">
+          <article class="feature">
+            <span class="feature__kicker">From scratch vs transfer learning</span>
+            <h3>CNN sendiri & 3 backbone</h3>
+            <p>Custom CNN 4 blok dilatih dari nol sebagai pembanding. Tiga backbone ImageNet dilatih dua tahap: head dulu, lalu blok terakhir di-<em>unfreeze</em>.</p>
+          </article>
+          <article class="feature">
+            <span class="feature__kicker">Explainable AI</span>
+            <h3>Grad-CAM</h3>
+            <p>Gradien kelas terhadap feature map terakhir memperlihatkan bercak mana yang dipakai model untuk memutuskan.</p>
+          </article>
+          <article class="feature">
+            <span class="feature__kicker">Accuracy improvement</span>
+            <h3>Ensemble & regularisasi</h3>
+            <p>Augmentasi online, label smoothing, dropout, L2, class weight, dan rata-rata probabilitas keempat model.</p>
+          </article>
+        </div>
+
+        <div class="card metrics" id="metricsCard">
+          <div class="metrics__empty" id="metricsEmpty">
+            <p>📊 Hasil evaluasi akan tampil setelah <code>models/metrics.json</code> dari notebook disalin ke server.</p>
+          </div>
+          <div id="metricsBody" hidden>
+            <div class="table-wrap">
+              <table class="table" id="metricsTable">
+                <thead><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1 (macro)</th><th>Inferensi</th><th>Parameter</th><th>Ukuran</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="charts">
+              <div class="chart-panel"><h4>Metrik keseluruhan</h4><div class="chart-box"><canvas id="chartOverall"></canvas></div></div>
+              <div class="chart-panel"><h4>F1-score per kelas</h4><div class="chart-box chart-box--tall"><canvas id="chartPerClass"></canvas></div></div>
+              <div class="chart-panel"><h4>Akurasi validasi per epoch</h4><div class="chart-box"><canvas id="chartHistory"></canvas></div></div>
+              <div class="chart-panel">
+                <div class="chart-panel__head">
+                  <h4>Confusion matrix</h4>
+                  <div class="tabs tabs--sm" id="cmTabs">
+                    <!-- diisi otomatis dari metrics.json -->
+                  </div>
+                </div>
+                <div class="cm" id="cmGrid"></div>
+              </div>
+            </div>
+            <div class="analysis" id="analysisText"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DATASET ============ -->
+    <section class="section" id="dataset" data-view="dataset">
+      <div class="container dataset">
+        <div class="dataset__text">
+          <span class="eyebrow">Dataset</span>
+          <h2>Tomato Leaf Disease</h2>
+          <p>Kumpulan foto daun tomat berukuran 256×256 piksel (berasal dari PlantVillage) dengan 9 jenis penyakit dan 1 kelas daun sehat. Lisensi CC0 (domain publik).</p>
+          <dl class="kv" id="datasetKv">
+            <div><dt>Sumber</dt><dd><a href="https://huggingface.co/datasets/Project-AgML/tomato_leaf_disease" target="_blank" rel="noopener">Hugging Face · Project-AgML</a></dd></div>
+            <div><dt>Sumber asli</dt><dd><a href="https://www.kaggle.com/datasets/kaustubhb999/tomatoleaf" target="_blank" rel="noopener">Kaggle · kaustubhb999/tomatoleaf</a></dd></div>
+            <div><dt>Split</dt><dd id="splitInfo">70% train · 15% validasi · 15% test (stratified)</dd></div>
+            <div><dt>Augmentasi</dt><dd>Online saja (flip, rotasi, zoom, kontras, kecerahan) sehingga tidak menambah jumlah file</dd></div>
+          </dl>
+        </div>
+        <div class="card chart-panel"><h4>Distribusi kelas</h4><div class="chart-box chart-box--tall"><canvas id="chartDist"></canvas></div></div>
+      </div>
+    </section>
+
+    <!-- ============ PANDUAN ============ -->
+    <section class="section section--tint" id="panduan" data-view="panduan">
+      <div class="container">
+        <div class="section__head">
+          <span class="eyebrow">Panduan</span>
+          <h2>10 kondisi yang dikenali</h2>
+          <p>Klik kartu untuk melihat gejala dan penanganannya.</p>
+        </div>
+        <div class="guide" id="guideGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="brand brand--light">
+        <img src="logo.svg" alt="" width="28" height="28">
+        <span>TomatoGuard</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- modal kamera -->
+  <div class="modal" id="webcamModal" hidden>
+    <div class="wc" role="dialog" aria-modal="true" aria-labelledby="webcamTitle">
+      <div class="wc__head">
+        <h3 id="webcamTitle">Ambil foto daun</h3>
+        <button class="wc__close" id="webcamClose" aria-label="Tutup kamera">×</button>
+      </div>
+      <div class="wc__view">
+        <video id="webcamVideo" playsinline autoplay muted></video>
+        <div class="wc__guide" aria-hidden="true"></div>
+        <div class="wc__status" id="webcamStatus">Menyalakan kamera…</div>
+      </div>
+      <p class="wc__hint">Letakkan <b>satu daun</b> di dalam kotak, pastikan cukup terang dan tidak buram.</p>
+      <p class="error" id="webcamError" hidden></p>
+      <div class="wc__actions">
+        <button class="btn btn--ghost" id="webcamSwitch" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0113.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 01-13.7 5.6L4 15.3M4 20v-4.7h4.7"/></svg>
+          Ganti kamera
+        </button>
+        <button class="btn btn--ghost" id="webcamNative" hidden>Pakai aplikasi kamera</button>
+        <button class="btn btn--primary" id="webcamShoot" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 015.5 6h1.6l1.2-1.8A1.5 1.5 0 019.55 3.5h4.9a1.5 1.5 0 011.25.7L16.9 6h1.6A2.5 2.5 0 0121 8.5v9a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          Ambil foto
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- modal panduan -->
+  <div class="modal" id="guideModal" hidden>
+    <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal__close" id="modalClose" aria-label="Tutup">×</button>
+      <img id="modalImg" alt="">
+      <div class="modal__content">
+        <span class="badge" id="modalSeverity"></span>
+        <h3 id="modalTitle"></h3>
+        <p class="result__latin"><em id="modalLatin"></em> · <span id="modalCause"></span></p>
+        <div class="advice">
+          <div><h4>Gejala khas</h4><ul id="modalSymptoms"></ul></div>
+          <div><h4>Saran penanganan</h4><ul id="modalActions"></ul></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
