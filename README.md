@@ -705,8 +705,6 @@ python train.py --retrain resnet50                 # latih ulang model tertentu 
 
 Progres disimpan di `models/_progress/` (folder ini tidak ikut di-commit). Log lengkap tersimpan di `static/results/training_log.txt`.
 
-> ⚠️ Di laptop tanpa GPU NVIDIA, training 4 model bisa memakan **beberapa jam**. Biarkan laptop menyala dan tercolok listrik, lalu matikan mode sleep. Kalau terputus, tinggal jalankan ulang.
-
 **C. `train.py` di Colab + Google Drive** (GPU gratis, progres aman walau Colab terputus)
 
 Upload folder proyek ke Google Drive, lalu jalankan di Colab:
@@ -718,8 +716,6 @@ drive.mount('/content/drive')
 !python train.py --data-dir /content/data
 ```
 Model, progres, dan grafik tersimpan langsung di Drive. Kalau Colab terputus, jalankan ulang **sel yang sama**, dan training lanjut dari epoch terakhir. `--data-dir /content/data` membuat gambar training dibaca dari disk lokal Colab yang jauh lebih cepat daripada Drive. Setelah reset, folder ini otomatis dibuat ulang dalam beberapa menit.
-
-> Estimasi waktu di Colab T4 sekitar 60–90 menit untuk keempat model.
 
 ### Langkah 4: Isi README otomatis
 ```bash
@@ -778,9 +774,7 @@ app.py (Streamlit) ──► inference.py
 ---
 
 ## 🌐 Live Demo
-
-### 🎉 Coba Sekarang!
-Akses aplikasi di: **[TomatoGuard](https://USERNAME-tomatoguard.streamlit.app)** ← ganti setelah deploy
+Akses aplikasi di: **[TomatoGuard](https://tomatoguard.streamlit.app/)** 
 
 ### Fitur Demo
 - 4 model + ensemble
