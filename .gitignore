@@ -4,8 +4,8 @@ __pycache__/
 venv/
 .env
 .ipynb_checkpoints/
+data/
 artifacts/
 artifacts.zip
-data/
 # progres training (resume)
 models/_progress/
